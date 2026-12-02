@@ -22,7 +22,7 @@ This repository is the official implementation of [ZeroVLN: Learning to Navigate
 
 The repository provides a **browser-based visualization console and an HTTP Gym interface for R2R-CE, RxR-CE and SAGE-3D**. The console displays the agent’s camera observations and executed trajectory. The Gym interface maintains episode state across interaction rounds so an RL policy can condition its next action on the outcome of its previous tool call.
 
-![Framework from Figure 2. The brain issues a semantic request, the expert replans from refreshed camera views, and both policies learn from trajectory returns.](docs/figures/framework.png)
+![Framework from Figure 2. The brain issues a semantic request, the expert replans from refreshed camera views, and both policies learn from trajectory returns.](docs/figures/framework.svg)
 
 *ZeroVLN Framework (Figure 2). The expert learns to execute movement requests while the brain is frozen. During joint RL, a shared trajectory-level advantage updates both policies.*
 
@@ -78,7 +78,7 @@ Open `http://127.0.0.1:5002` on the host, or forward port 5002 to your local mac
 
 In this R2R-CE episode, the instruction is “Exit the room into the hallway and go up the stairs. Stop on the second landing.” The agent turns left to locate the staircase at call 6, targets the next flight at call 15 and stops 0.36 m from the goal at call 25. The camera views show the agent’s observations, and the trajectory records its executed motion.
 
-![Six interaction rounds from the R2R staircase episode in Figure 10, with camera views, tool requests, and the route traveled.](docs/figures/r2r-rollout.png)
+![Six interaction rounds from the R2R staircase episode in Figure 10, with camera views, tool requests, and the route traveled.](docs/figures/r2r-rollout.svg)
 
 ### Multi-Round Interaction with the Gym
 
@@ -130,7 +130,7 @@ Navigation success depends on both the movement requested by the brain and the t
 1. **Ground the Brain’s Movement Requests.** With the base brain frozen, collect its own requests in simulation. A trajectory planner locates the requested target and supplies a reference trajectory. The expert learns to execute a prefix, refresh its camera view, and plan again. This initializes the expert without navigation-domain supervised fine-tuning of the brain.
 2. **Improve Both Policies from the Same Rollouts.** Sample several trajectories for the same episode. Trajectory-Level RLOO compares each return with the other returns in the group and uses the resulting advantage to update the brain’s tool choices and the expert’s motion. The return includes distance progress, information discovery, first arrival, and terminal success. The brain learns when to issue its own STOP.
 
-<p align="center"><img src="docs/figures/navigation-training-mechanisms.png" alt="Figure 6 compares supervision on a prescribed navigation output with RL on movement requests sampled by the brain." width="60%"></p>
+<p align="center"><img src="docs/figures/navigation-training-mechanisms.svg" alt="Figure 6 compares supervision on a prescribed navigation output with RL on movement requests sampled by the brain." width="60%"></p>
 
 *Figure 6. How Navigation Feedback Trains the Brain.* A request such as “pass the bench” can succeed or fail depending on where the expert moves. Trajectory-Level RLOO increases the probability of sampled requests associated with better returns and reduces it for those associated with worse returns. The brain can therefore improve its navigation decisions using its existing language interface, without learning a dataset-specific coordinate or action format.
 
@@ -161,17 +161,17 @@ The **HTTP Gym interface** exposes the same environments to rollout workers. Eac
 
 ## Joint RL Ablation Results
 
-![Training curves comparing joint RL, brain-only RL, expert-only RL and no RL, with reward ablations in the second row.](docs/figures/joint-rl-ablation.png)
+![Training curves comparing joint RL, brain-only RL, expert-only RL and no RL, with reward ablations in the second row.](docs/figures/joint-rl-ablation.svg)
 
 *Figure 12. Joint Optimization and Reward Ablations.* The top row varies which parameters receive RL updates. Training the brain alone reduces success as training proceeds, while training the expert alone stays close to initialization. Joint updates improve success and reduce navigation error. The bottom row measures the effect of removing each reward component.
 
 ### General Visual Capabilities after Navigation Training
 
-<p align="center"><img src="docs/figures/brain-update-and-visual-capabilities.png" alt="Figure 7 compares relative brain weight displacement, changes on twelve visual benchmarks, and answers to a spatial question." width="60%"></p>
+<p align="center"><img src="docs/figures/brain-update-and-visual-capabilities.svg" alt="Figure 7 compares relative brain weight displacement, changes on twelve visual benchmarks, and answers to a spatial question." width="60%"></p>
 
 *Figure 7. Small Brain Updates and Retained Visual Skills.* After joint RL, the brain’s relative weight displacement is **0.01497%**. On twelve general visual benchmarks evaluated with free-form answers, ZeroVLN achieves **59.16% mean accuracy**, compared with **59.47%** for the base brain. In the pictured spatial question, both models identify the tray as the closest object. These evaluations show that the navigation gains above come with little change in mean visual accuracy.
 
-![Figure 8 shows accuracy for the base brain, ZeroVLN, and two navigation-SFT baselines on seven visual multiple-choice benchmarks.](docs/figures/seven-benchmark-choice-accuracy.png)
+![Figure 8 shows accuracy for the base brain, ZeroVLN, and two navigation-SFT baselines on seven visual multiple-choice benchmarks.](docs/figures/seven-benchmark-choice-accuracy.svg)
 
 *Figure 8. Visual Judgments across Seven Benchmarks.* We score the same 100 questions per benchmark by selecting the answer label with the highest next-token probability, so generating a correctly formatted response is unnecessary. ZeroVLN answers **434 of 700** questions correctly (**62.00%**), compared with **440 of 700** for the base brain (**62.86%**). ZeroVLN matches the base VLM’s accuracy on CV-Bench 3D, CV-Bench 2D, and 3DSRBench, retaining **98.64% of base accuracy** across all seven.
 
