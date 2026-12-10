@@ -381,6 +381,8 @@ ZeroVLN uses Habitat for R2R/RxR simulation, the Gaussian scene renderer for SAG
 
 ## Citation
 
+If you find this code useful for your research, please cite our paper.
+
 ```bibtex
 @article{huang2026zerovln,
   title={ZeroVLN: Learning to Navigate without Supervised Fine-Tuning of the VLM Brain},
