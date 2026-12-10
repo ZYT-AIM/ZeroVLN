@@ -10,6 +10,13 @@
   <a href="#environment-setup">Installation</a> &emsp;
   <a href="#workflow-deployment">Training and Evaluation</a></p>
 
+## News
+
+- **[2026/12/10]** Maintenance is complete, and the ZeroVLN source code is available again. We apologize for the inconvenience caused by the interruption.
+- **[2026/12/03]** The ZeroVLN code is temporarily unavailable while we perform maintenance. We expect to make it available again in a few days. We apologize for the inconvenience.
+
+## Overview
+
 This repository is the official implementation of [ZeroVLN: Learning to Navigate without Supervised Fine-Tuning of the VLM Brain](https://arxiv.org/abs/2611.26414).
 
 **ZeroVLN learns to navigate without navigation-domain supervised fine-tuning (SFT) of its vision-language model (VLM) and largely preserves the model’s general visual capabilities.** To our knowledge, ZeroVLN is the first codebase for vision-and-language navigation in continuous environments (VLN-CE) to jointly train a VLM brain and a continuous-action expert through closed-loop, multi-turn reinforcement learning (RL). The expert first learns to execute the frozen brain’s natural-language movement requests using reference trajectories. During joint training, the brain observes the outcome of each request before choosing the next action. Trajectory-Level RLOO uses the episode return to update both policies. On 12 general visual benchmarks with free-form answers, ZeroVLN achieves **59.16% mean accuracy**, compared with **59.47%** for the base VLM.
