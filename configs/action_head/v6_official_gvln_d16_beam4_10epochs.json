@@ -1,0 +1,44 @@
+{
+  "schema": "action_head_scale_experiment_v1",
+  "shared": {
+    "manifest": "",
+    "slow_model": "",
+    "output_root": "",
+    "action_head_as_tool_version": "v6",
+    "validation_manifest": ""
+  },
+  "initialization": {
+    "base_head_checkpoint": "",
+    "base_query_checkpoint": "",
+    "output_root": "",
+    "seed": 20260908,
+    "extra_query_seed": 20260908,
+    "preserve_base_query_slots": 0
+  },
+  "training": {
+    "learning_rate": 0.0001,
+    "save_freq": 1000,
+    "val_freq": 0,
+    "val_subset": 0,
+    "total_epochs": 10
+  },
+  "scales": {
+    "D16": {
+      "architecture": {
+        "query_num_queries": 16,
+        "visual_num_queries": 32,
+        "fusion_dim": 384,
+        "visual_layers": 1,
+        "fusion_layers": 1,
+        "fusion_heads": 6,
+        "flow_model_dim": 384,
+        "flow_layers": 12,
+        "flow_heads": 6
+      },
+      "max_steps": 68480,
+      "run_name": "example_run_12",
+      "warm_start_checkpoint": "",
+      "step_offset": 0
+    }
+  }
+}

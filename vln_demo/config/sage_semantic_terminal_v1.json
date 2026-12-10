@@ -1,0 +1,44 @@
+{
+  "schema_version": "sage-semantic-terminal-v1",
+  "status": "frozen_for_gate_c_smoke",
+  "frozen_date": "2026-08-20",
+  "calibration_partition": "construction",
+  "scene_split_salt": "sage-capability-scene-holdout-v1",
+  "evaluation_data_used_for_tuning": false,
+  "relation": "object-side/stop-beside",
+  "region_config": {
+    "robot_radius_m": 0.07,
+    "planning_margin_m": 0.03,
+    "max_surface_distance_m": 1.2,
+    "goal_standoff_m": [
+      0.65,
+      0.9,
+      1.2
+    ],
+    "camera_width": 640,
+    "camera_height": 480,
+    "camera_hfov_deg": 115.0,
+    "camera_height_m": 1.2,
+    "min_bbox_width_px": 32.0,
+    "min_bbox_height_px": 32.0,
+    "min_projected_area_ratio": 0.01
+  },
+  "sensitivity_max_surface_distance_m": [
+    0.9,
+    1.2,
+    1.5
+  ],
+  "decision": {
+    "rule": "Use the smallest threshold retaining every canonical stance accepted by the tested thresholds; reject a larger tie when it adds proxy overlap or earlier path acceptance.",
+    "selected_max_surface_distance_m": 1.2,
+    "projection_gate": "A cell needs a valid target-facing projection under the canonical camera, but final agent yaw is not constrained.",
+    "marginal_strata_complete": true,
+    "factorial_strata_complete": false,
+    "missing_factorial_strata": [
+      "large/open/without_distractor",
+      "small/open/with_distractor",
+      "small/open/without_distractor",
+      "small/wall_adjacent/without_distractor"
+    ]
+  }
+}

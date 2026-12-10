@@ -1,0 +1,32 @@
+{
+  "schema": "action_head_runtime_config_v1",
+  "defaults": {
+    "backbone": "/data/models/Qwen3.5-4B",
+    "query_cache": "/data/zerovln/artifacts/example_run_51/queries",
+    "slow_vllm_url": "http://127.0.0.1:28927",
+    "slow_vllm_model": "Qwen3.6-35B",
+    "visible_devices": "0",
+    "seed": 20260917,
+    "checkpoint": "/data/zerovln/artifacts/example_run_11/checkpoints/example_run_11/global_step_007000/action_head",
+    "device": "cuda:0",
+    "visual_device": "cuda:0"
+  },
+  "variants": {
+    "trained_v43_7000": {},
+    "v5_native": {
+      "context_encoder_model": "/data/models/Qwen3.6-35B-A3B",
+      "context_aggregator_checkpoint": "/data/zerovln/artifacts/example_run_51/v5_aggregator_untrained.pt"
+    },
+    "v5_native_cached": {
+      "context_encoder_model": "/data/models/Qwen3.6-35B-A3B",
+      "context_aggregator_checkpoint": "/data/zerovln/artifacts/example_run_51/v5_aggregator_untrained.pt",
+      "context_image_cache": true
+    }
+  },
+  "splits": {
+    "official_gvln_action_head_p0_v3test100": {
+      "gym_url": "http://127.0.0.1:8945",
+      "auto_start_gym": false
+    }
+  }
+}

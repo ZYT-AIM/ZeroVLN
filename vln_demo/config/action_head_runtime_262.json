@@ -1,0 +1,44 @@
+{
+  "schema": "action_head_runtime_config_v1",
+  "defaults": {
+    "backbone": "/data/models/Qwen3.5-4B",
+    "query_cache": "/dev/shm/action_head_queries",
+    "slow_vllm_url": "http://127.0.0.1:28899",
+    "slow_vllm_model": "Qwen3.6-35B",
+    "visible_devices": "11,12",
+    "seed": 20260827
+  },
+  "variants": {
+    "trained": {
+      "checkpoint": "/data/zerovln/action_head/sft_ckpt/example_run_01/action_head",
+      "device": "cuda:0",
+      "visual_device": "cuda:0",
+      "legacy": true
+    },
+    "trained_10ep": {
+      "checkpoint": "/data/zerovln/action_head/sft_ckpt/action_head_cold_start/example_run_03/global_step_019630/action_head",
+      "device": "cuda:0",
+      "visual_device": "cuda:0"
+    },
+    "trained_2800": {
+      "checkpoint": "/data/zerovln/action_head/sft_ckpt/example_run_02/global_step_002800/action_head",
+      "device": "cuda:0",
+      "visual_device": "cuda:0"
+    },
+    "untrained": {
+      "checkpoint": "/data/zerovln/action_head/integration/initialized-expert",
+      "device": "cuda:1",
+      "visual_device": "cuda:1"
+    }
+  },
+  "splits": {
+    "action_head_curriculum": {
+      "gym_url": "http://127.0.0.1:8938",
+      "auto_start_gym": false
+    },
+    "official_gvln_action_head_p0_sample50": {
+      "gym_url": "http://127.0.0.1:8939",
+      "auto_start_gym": false
+    }
+  }
+}

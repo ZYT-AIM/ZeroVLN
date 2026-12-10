@@ -10,19 +10,13 @@
   <a href="#environment-setup">Installation</a> &emsp;
   <a href="#workflow-deployment">Training and Evaluation</a></p>
 
-## News
-
-- **[2026/12/03]** The ZeroVLN code is temporarily unavailable while we perform maintenance. We expect to make it available again in a few days. We apologize for the inconvenience.
-
-## Overview
-
 This repository is the official implementation of [ZeroVLN: Learning to Navigate without Supervised Fine-Tuning of the VLM Brain](https://arxiv.org/abs/2611.26414).
 
 **ZeroVLN learns to navigate without navigation-domain supervised fine-tuning (SFT) of its vision-language model (VLM) and largely preserves the model’s general visual capabilities.** To our knowledge, ZeroVLN is the first codebase for vision-and-language navigation in continuous environments (VLN-CE) to jointly train a VLM brain and a continuous-action expert through closed-loop, multi-turn reinforcement learning (RL). The expert first learns to execute the frozen brain’s natural-language movement requests using reference trajectories. During joint training, the brain observes the outcome of each request before choosing the next action. Trajectory-Level RLOO uses the episode return to update both policies. On 12 general visual benchmarks with free-form answers, ZeroVLN achieves **59.16% mean accuracy**, compared with **59.47%** for the base VLM.
 
 The repository provides a **browser-based visualization console and an HTTP Gym interface for R2R-CE, RxR-CE and SAGE-3D**. The console displays the agent’s camera observations and executed trajectory. The Gym interface maintains episode state across interaction rounds so an RL policy can condition its next action on the outcome of its previous tool call.
 
-![Framework from Figure 2. The brain issues a semantic request, the expert replans from refreshed camera views, and both policies learn from trajectory returns.](docs/figures/framework.svg)
+![Framework from Figure 2. The brain issues a semantic request, the expert replans from refreshed camera views, and both policies learn from trajectory returns.](docs/figures/framework.png)
 
 *ZeroVLN Framework (Figure 2). The expert learns to execute movement requests while the brain is frozen. During joint RL, a shared trajectory-level advantage updates both policies.*
 
@@ -47,12 +41,10 @@ The table reports success rate (SR) and success weighted by path length (SPL), i
 
 ## Quick Start
 
-**1. Download the ZeroVLN Model Weights.** The [ZeroVLN Model Weights](https://huggingface.co/hzxllll/ZeroVLN/tree/feebe03ffc987e034fc9b1fb4f15774f83a2d9dc) include the jointly trained VLM brain, action expert and learnable query embeddings (70.4 GB). Complete [Environment Setup](#environment-setup), then set the benchmark paths and `FAST_BACKBONE` in `scripts/env/environment.local.sh`. The action expert requires a separate frozen Qwen3.5-4B visual backbone. Set `FAST_BACKBONE` to its local directory and run the following commands from the repository root.
+**1. Download the ZeroVLN Model Weights.** The [ZeroVLN Model Weights](https://huggingface.co/hzxllll/ZeroVLN/tree/feebe03ffc987e034fc9b1fb4f15774f83a2d9dc) include the jointly trained VLM brain, action expert and learnable query embeddings (70.4 GB). Complete [Environment Setup](#environment-setup). Place the frozen visual backbone in `assets/models/Qwen3.5-4B/` and the benchmark assets in the layout below. From the extracted source directory, download the checkpoint once:
 
 ```bash
-source ./scripts/env/environment.local.sh
-export PATH="$(dirname "$PYTHON"):$PATH"
-export INITIAL_CHECKPOINT="$RL_ARTIFACT_ROOT/checkpoints/ZeroVLN"
+source scripts/env/environment.example.sh
 
 # With the Hugging Face CLI installed, sign in using an account with read access.
 hf auth login
@@ -61,13 +53,10 @@ hf download hzxllll/ZeroVLN --revision feebe03ffc987e034fc9b1fb4f15774f83a2d9dc 
 "$PYTHON" scripts/prepare_checkpoint.py "$INITIAL_CHECKPOINT"
 ```
 
-**2. Run a Navigation Episode.** The evaluator validates the checkpoint using `report.json` and loads the VLM brain from `qwen/`. The action expert and learnable query embeddings are in `action_head/` and `learnable_query/`, respectively. In the same shell, select the training configuration included with the checkpoint and launch the console with a new output directory.
+**2. Run a Navigation Episode.** The evaluator validates the checkpoint using `report.json` and loads the VLM brain from `qwen/`. The action expert and learnable query embeddings are in `action_head/` and `learnable_query/`, respectively. With dependencies and assets installed, start the console from the extracted source directory:
 
 ```bash
-export SLOW_MODEL="$INITIAL_CHECKPOINT/qwen"
-export TRAINING_CONFIG="$INITIAL_CHECKPOINT/training_config.json"
-./scripts/eval/run_navigation.sh --config configs/gpu/evaluation.json \
-  --output-dir "$RL_ARTIFACT_ROOT/navigation-console" --port 5002
+./scripts/eval/run_navigation.sh
 ```
 
 Open `http://127.0.0.1:5002` on the host, or forward port 5002 to your local machine. Select a benchmark, scene and instruction, then load the initial observation and run the policy. The console displays the camera view, trajectory and tool calls for each interaction round. For batch evaluation, the [Evaluation Example](RUNTIME_VALIDATION.md#one-navigation-case-per-benchmark) runs one episode per benchmark and records completion in `smoke/smoke-summary.json`.
@@ -78,7 +67,7 @@ Open `http://127.0.0.1:5002` on the host, or forward port 5002 to your local mac
 
 In this R2R-CE episode, the instruction is “Exit the room into the hallway and go up the stairs. Stop on the second landing.” The agent turns left to locate the staircase at call 6, targets the next flight at call 15 and stops 0.36 m from the goal at call 25. The camera views show the agent’s observations, and the trajectory records its executed motion.
 
-![Six interaction rounds from the R2R staircase episode in Figure 10, with camera views, tool requests, and the route traveled.](docs/figures/r2r-rollout.svg)
+![Six interaction rounds from the R2R staircase episode in Figure 10, with camera views, tool requests, and the route traveled.](docs/figures/r2r-rollout.png)
 
 ### Multi-Round Interaction with the Gym
 
@@ -130,7 +119,7 @@ Navigation success depends on both the movement requested by the brain and the t
 1. **Ground the Brain’s Movement Requests.** With the base brain frozen, collect its own requests in simulation. A trajectory planner locates the requested target and supplies a reference trajectory. The expert learns to execute a prefix, refresh its camera view, and plan again. This initializes the expert without navigation-domain supervised fine-tuning of the brain.
 2. **Improve Both Policies from the Same Rollouts.** Sample several trajectories for the same episode. Trajectory-Level RLOO compares each return with the other returns in the group and uses the resulting advantage to update the brain’s tool choices and the expert’s motion. The return includes distance progress, information discovery, first arrival, and terminal success. The brain learns when to issue its own STOP.
 
-<p align="center"><img src="docs/figures/navigation-training-mechanisms.svg" alt="Figure 6 compares supervision on a prescribed navigation output with RL on movement requests sampled by the brain." width="60%"></p>
+<p align="center"><img src="docs/figures/navigation-training-mechanisms.png" alt="Figure 6 compares supervision on a prescribed navigation output with RL on movement requests sampled by the brain." width="60%"></p>
 
 *Figure 6. How Navigation Feedback Trains the Brain.* A request such as “pass the bench” can succeed or fail depending on where the expert moves. Trajectory-Level RLOO increases the probability of sampled requests associated with better returns and reduces it for those associated with worse returns. The brain can therefore improve its navigation decisions using its existing language interface, without learning a dataset-specific coordinate or action format.
 
@@ -161,17 +150,17 @@ The **HTTP Gym interface** exposes the same environments to rollout workers. Eac
 
 ## Joint RL Ablation Results
 
-![Training curves comparing joint RL, brain-only RL, expert-only RL and no RL, with reward ablations in the second row.](docs/figures/joint-rl-ablation.svg)
+![Training curves comparing joint RL, brain-only RL, expert-only RL and no RL, with reward ablations in the second row.](docs/figures/joint-rl-ablation.png)
 
 *Figure 12. Joint Optimization and Reward Ablations.* The top row varies which parameters receive RL updates. Training the brain alone reduces success as training proceeds, while training the expert alone stays close to initialization. Joint updates improve success and reduce navigation error. The bottom row measures the effect of removing each reward component.
 
 ### General Visual Capabilities after Navigation Training
 
-<p align="center"><img src="docs/figures/brain-update-and-visual-capabilities.svg" alt="Figure 7 compares relative brain weight displacement, changes on twelve visual benchmarks, and answers to a spatial question." width="60%"></p>
+<p align="center"><img src="docs/figures/brain-update-and-visual-capabilities.png" alt="Figure 7 compares relative brain weight displacement, changes on twelve visual benchmarks, and answers to a spatial question." width="60%"></p>
 
 *Figure 7. Small Brain Updates and Retained Visual Skills.* After joint RL, the brain’s relative weight displacement is **0.01497%**. On twelve general visual benchmarks evaluated with free-form answers, ZeroVLN achieves **59.16% mean accuracy**, compared with **59.47%** for the base brain. In the pictured spatial question, both models identify the tray as the closest object. These evaluations show that the navigation gains above come with little change in mean visual accuracy.
 
-![Figure 8 shows accuracy for the base brain, ZeroVLN, and two navigation-SFT baselines on seven visual multiple-choice benchmarks.](docs/figures/seven-benchmark-choice-accuracy.svg)
+![Figure 8 shows accuracy for the base brain, ZeroVLN, and two navigation-SFT baselines on seven visual multiple-choice benchmarks.](docs/figures/seven-benchmark-choice-accuracy.png)
 
 *Figure 8. Visual Judgments across Seven Benchmarks.* We score the same 100 questions per benchmark by selecting the answer label with the highest next-token probability, so generating a correctly formatted response is unnecessary. ZeroVLN answers **434 of 700** questions correctly (**62.00%**), compared with **440 of 700** for the base brain (**62.86%**). ZeroVLN matches the base VLM’s accuracy on CV-Bench 3D, CV-Bench 2D, and 3DSRBench, retaining **98.64% of base accuracy** across all seven.
 
@@ -180,13 +169,12 @@ The **HTTP Gym interface** exposes the same environments to rollout workers. Eac
 Use Linux, Bash and Python 3.12. ZeroVLN uses separate Python environments for training and simulation. For distributed runs, use the same absolute paths for the repository, checkpoints and datasets on every node. Store shared outputs on a filesystem accessible to all nodes and compilation caches on local storage.
 
 <details>
-<summary>Clone the Repository and Install the Training and Simulation Environments</summary>
+<summary>Extract the Source and Install the Training and Simulation Environments</summary>
 
 ```bash
-git clone https://github.com/hzx122/ZeroVLN.git
+unzip ZeroVLN-clean.zip
 cd ZeroVLN
 export REPO="$PWD"
-cp scripts/env/environment.example.sh scripts/env/environment.local.sh
 ```
 
 **Create the Training and Simulation Environments.** The training environment runs the learner and rollout workers. The simulation environment runs Habitat and the navigation services with NumPy 1.26.4. Create both environments from the repository root.
@@ -215,16 +203,28 @@ For simulation, install the compatible Habitat-Sim, Habitat-Lab, Magnum and EGL 
 <details>
 <summary>Set Model and Dataset Paths and Verify the Interpreters</summary>
 
-**Configure the Host.** Edit the absolute paths in `scripts/env/environment.local.sh`. Set `PYTHON` to the training interpreter above and `RYNNBRAIN_VENV` to the demo environment directory. Install the external source trees and supply the inputs used by your workflow:
+**Default layout.** The launchers resolve paths from the extracted directory, use the active Python virtual environment or the training environment created above, and select the demo interpreter under `$HOME/.venvs/zerovln/demo`. Place or symlink resources at these locations. Existing environment overrides take precedence.
+
+| Resource | Default location in the extracted directory |
+| --- | --- |
+| Released checkpoint including brain and training config | `assets/checkpoints/ZeroVLN/` |
+| Frozen visual backbone | `assets/models/Qwen3.5-4B/` |
+| Base brain for training | `assets/models/Qwen3.6-35B-A3B/` |
+| External navigation checkout | `assets/src/RynnBrain/navigation/` |
+| SAGE assets, manifests and masks | `assets/navigation/` (subdirectories in `scripts/env/environment.example.sh`) |
+| Training dependencies and published inputs | `assets/src/` and `assets/openloop/` |
+| Run outputs | `outputs/` |
+
+The launchers use the local accelerator allocation. Default navigation uses the first two visible devices for the brain and shares the first with the expert. Single-host RL generates local Gym URLs from the service port range. For a distributed run provide the allocated host list or service URLs. External weights, licensed scenes and the required software must already be installed. For a nonstandard layout, the following variables select individual resources.
 
 - **Navigation Assets.** Set `RYNNBRAIN_NAV_DIR` to the RynnBrain `navigation/` checkout with its `data/` tree, R2R/RxR episodes and licensed Matterport3D scenes under `data/scene_datasets/mp3d/`. For SAGE, set `SAGE_ROOT` to the dataset containing `SAGE-3D_VLN_Data` and `InteriorGS`, `SAGE_SCENES_ROOT` to the converted Gaussian scenes, and `SAGE_USD_COLLISION_MASK_ROOT` to the collision masks. Evaluation also reads `SAGE_MANIFEST`, `SAGE_PROTOCOL_ROOT` and `NAVMESH_ROOT`.
 - **Model and Checkpoint.** Set `SLOW_MODEL` to the Qwen3.6-35B-A3B brain and `FAST_BACKBONE` to the Qwen3.5-4B visual backbone. Set `INITIAL_CHECKPOINT` to the checkpoint directory containing the action expert and learnable query weights, and `TRAINING_CONFIG` to its matching experiment configuration. See the evaluation step below when selecting a jointly trained brain.
 - **Training Source and Data.** Set `VERL_SOURCE_ROOT` to the upstream VERL checkout for that stage. The required revisions differ between expert initialization and joint RL. For joint RL also install Megatron Core and Bridge under `MEGATRON_ENV/mcore` and `MEGATRON_ENV/bridge/src`. The VERL revisions and required APIs are in the [Dependency Notes](DEPENDENCIES.md). The stage-specific data inputs are listed below.
 
-Source the file in each new shell. Verify the training interpreter, accelerator visibility and simulator imports before starting the services.
+To inspect the automatically selected paths in your shell, source the defaults. Verify the training interpreter, accelerator visibility and simulator imports before starting the services.
 
 ```bash
-source ./scripts/env/environment.local.sh
+source ./scripts/env/environment.example.sh
 export PATH="$(dirname "$PYTHON"):$PATH"
 mkdir -p "$RL_ARTIFACT_ROOT" "$GPU_CACHE_ROOT"
 "$PYTHON" -c 'import torch; print(torch.__version__, torch.cuda.device_count())'
@@ -273,7 +273,7 @@ out="$RL_ARTIFACT_ROOT/openloop"
   --master-addr "${MASTER_IP:?}" --master-port 29561
 ```
 
-The default expert training configuration uses four nodes with 16 accelerators per node. The [Single-Node Example](RUNTIME_VALIDATION.md#bounded-action-expert-training) uses four accelerators. Check the exit code in `launch/run-node<RANK>.json` and inspect `report.json` to verify that the expert parameters changed while the brain remained frozen. For joint RL, set `INITIAL_CHECKPOINT` to the resulting checkpoint and retain `experiment_config.json` for evaluation.
+The launcher derives the open-loop layout from the visible devices and node allocation. Override it with `OPENLOOP_NNODES` and `OPENLOOP_GPUS_PER_NODE` when needed. Their product must divide the 64-anchor update batch. The [Single-Node Example](RUNTIME_VALIDATION.md#bounded-action-expert-training) uses four accelerators. Check the exit code in `launch/run-node<RANK>.json` and inspect `report.json` to verify that the expert parameters changed while the brain remained frozen. For joint RL, set `INITIAL_CHECKPOINT` to the resulting checkpoint and retain `experiment_config.json` for evaluation.
 
 </details>
 
@@ -307,30 +307,34 @@ Once status reports `ready: true`, run the [Reset, Step and Close Example](#mult
 <details>
 <summary>Ray Cluster, Gym Services and Joint Learner</summary>
 
-Joint training requires the initialized action expert, the base VLM, the episode manifest and access to the Gym services. The [Single-Node Example](RUNTIME_VALIDATION.md#one-joint-rl-update-on-16-devices) uses 16 accelerators, starts eight Gym instances and saves a joint checkpoint. The [Distributed Training Configuration](configs/gpu/rloo.yaml) uses eight nodes with 16 accelerators per node and 512 rollout workers in total.
+Joint training requires the initialized action expert, the base VLM, the episode manifest and access to the Gym services. The [Single-Node Example](RUNTIME_VALIDATION.md#one-joint-rl-update-on-16-devices) uses 16 accelerators, starts eight Gym instances and saves a joint checkpoint. The [Distributed Training Configuration](configs/gpu/rloo.yaml) reads its node count, per-node learner GPU counts, worker counts and parallelism from the `RLOO_*` settings in your local environment file. Choose a compatible parallel layout and allocate one Gym per rollout worker.
 
-1. Activate the same training environment on all nodes. Use an existing Ray cluster spanning the allocated hosts, or start Ray on the head and then join the other nodes. Set `MASTER_IP` to the head node’s reachable IP on all hosts. If starting a new cluster, run `ray start --head --node-ip-address="$MASTER_IP" --port=6379` on the head and `ray start --address="$MASTER_IP:6379"` on each worker. Confirm all eight nodes appear in `ray status` on the head.
-2. Start local services on **each** node. Use the same experiment name and method settings everywhere. Give each node its own service output directory on shared storage. The default service ports are 8950–9013 for 64 Gym instances per node.
-3. Start **one** learner on the head. Set `BENCH_URLS` to one distinct, reachable URL per rollout worker across all nodes. The example below reads a text file containing one reachable hostname or IP per line for the eight nodes.
+1. Activate the same training environment on all nodes. Use an existing Ray cluster spanning the allocated hosts, or start Ray on the head and then join the other nodes. Set `MASTER_IP` to the head node’s reachable IP on all hosts. If starting a new cluster, run `ray start --head --node-ip-address="$MASTER_IP" --port=6379` on the head and `ray start --address="$MASTER_IP:6379"` on each worker. Confirm all allocated nodes appear in `ray status` on the head.
+2. Start local services on **each** node. Use the same experiment name and method settings everywhere. Give each node its own service output directory on shared storage. Set `TRAIN_GYMS` per host and `TRAIN_PORT_BASE` to the first service port.
+3. Start **one** learner on the head. Set `BENCH_URLS` to one distinct, reachable URL per rollout worker across all nodes. The example below reads a text file containing one reachable hostname or IP per line for your allocation.
 
 ```bash
-# On every node, with a fresh EXPR_NAME and a different NODE_RANK (0 through 7).
-export EXPR_NAME=trajectory-rloo TRAIN_GYMS=64 TRAIN_PORT_BASE=8950
+# On every node, with a fresh EXPR_NAME and a different NODE_RANK (starting at zero).
+export EXPR_NAME=trajectory-rloo
+: "${TRAIN_GYMS:?}" "${TRAIN_PORT_BASE:?}"
 export RAY_ADDRESS="${MASTER_IP:?}:6379"
 export SERVICES_OUTPUT_DIR="$RL_ARTIFACT_ROOT/$EXPR_NAME-services-node${NODE_RANK:?}"
 ./scripts/train/rloo/run_rl_services.sh run.mode=start
 ./scripts/train/rloo/run_rl_services.sh run.mode=status
 
 # On the head only, after all service groups are ready.
-: "${GYM_HOSTS_FILE:?Set the path to the eight-host text file}"
+: "${GYM_HOSTS_FILE:?Set the path to the allocated host list}"
 BENCH_URLS=$("$PYTHON" - "$GYM_HOSTS_FILE" <<'PYTHON'
 from pathlib import Path
 import sys
 
+import os
 hosts = Path(sys.argv[1]).read_text().split()
-if len(hosts) != 8 or len(set(hosts)) != 8:
-    sys.exit("Expected eight distinct Gym hosts")
-print(",".join(f"http://{host}:{port}" for host in hosts for port in range(8950, 9014)))
+base = int(os.environ["TRAIN_PORT_BASE"])
+count = int(os.environ["TRAIN_GYMS"])
+if len(hosts) != int(os.environ["RLOO_NNODES"]) or len(set(hosts)) != len(hosts):
+    sys.exit("Expected one distinct Gym host per node")
+print(",".join(f"http://{host}:{port}" for host in hosts for port in range(base, base + count)))
 PYTHON
 )
 export BENCH_URLS
@@ -349,7 +353,7 @@ Inspect `train/rollouts.jsonl` for episode trajectories, `train/training_updates
 
 In the [Evaluation Configuration](configs/gpu/evaluation.json), each entry specifies the checkpoint directory for the action expert and learnable queries (`path`), the matching training configuration (`training_config`) and the VLM weights (`brain`). Use the base VLM for ZeroVLN (Init). For the jointly trained model, set `SLOW_MODEL="$INITIAL_CHECKPOINT/qwen"` to load the VLM exported with that expert. The browser console uses the same configuration.
 
-The [Evaluation Example](RUNTIME_VALIDATION.md#one-navigation-case-per-benchmark) uses two accelerators to run one episode per benchmark. A successful run writes `complete: true` and `ok: true` to `smoke/smoke-summary.json`. The default evaluation uses four nodes, four repeats and a limit of 200 tool calls per episode.
+The [Evaluation Example](RUNTIME_VALIDATION.md#one-navigation-case-per-benchmark) uses two accelerators to run one episode per benchmark. A successful run writes `complete: true` and `ok: true` to `smoke/smoke-summary.json`. For custom placement, add `nodes` and `serving` to the evaluation JSON. Each pair in `brain_gpus` runs one TP2 replica; `fm_gpus` selects the expert devices. The example uses four repeats and a limit of 200 tool calls per episode.
 
 ```bash
 out="$RL_ARTIFACT_ROOT/evaluation"
@@ -366,4 +370,4 @@ Each rank writes `launch/run-node<RANK>.json`. After the ranks finish, read `run
 
 ## Acknowledgements
 
-ZeroVLN uses Habitat for R2R/RxR simulation, the ABot renderer for SAGE-3D scenes, and VERL, Megatron, and vLLM for training and inference. See the [Dependency Notes](DEPENDENCIES.md) for integration details and third-party attribution.
+ZeroVLN uses Habitat for R2R/RxR simulation, the Gaussian scene renderer for SAGE-3D scenes, and VERL, Megatron, and vLLM for training and inference. See the [Dependency Notes](DEPENDENCIES.md) for integration details and third-party attribution.
