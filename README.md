@@ -378,3 +378,14 @@ Each rank writes `launch/run-node<RANK>.json`. After the ranks finish, read `run
 ## Acknowledgements
 
 ZeroVLN uses Habitat for R2R/RxR simulation, the Gaussian scene renderer for SAGE-3D scenes, and VERL, Megatron, and vLLM for training and inference. See the [Dependency Notes](DEPENDENCIES.md) for integration details and third-party attribution.
+
+## Citation
+
+```bibtex
+@article{huang2026zerovln,
+  title={ZeroVLN: Learning to Navigate without Supervised Fine-Tuning of the VLM Brain},
+  author={Huang, Zixuan and Zhou, Yang and Zhang, Guli and Li, Sunzhu and Xie, Hongyan and Chen, Zehao and Zhuang, Fuzhen and Wang, Kaixuan and Chen, Xiaozhi and Ban, Yikun and others},
+  journal={arXiv preprint arXiv:2611.26414},
+  year={2026}
+}
+```
